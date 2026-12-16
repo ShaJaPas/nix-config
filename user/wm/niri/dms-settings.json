@@ -185,10 +185,13 @@
   "radiusStrength": 38,
   "radiusMode": "fixed",
   "fixedRadius": 16,
+  "focusRingEnabled": false,
+  "focusRingWidth": 2,
   "clockFormat": "24h",
   "showSeconds": false,
   "padHours12Hour": false,
   "useFahrenheit": false,
+  "motionDuration": 0,
   "enableRippleEffects": true,
   "popoutElevationEnabled": true,
   "scrollbarsEnabled": true,
@@ -247,10 +250,12 @@
       "smartAutoHide": false,
       "useOverlayLayer": false,
       "editOnRightClick": false,
+      "showEditWidgetsInContextMenu": true,
       "showOnFullscreen": false,
       "openOnOverview": false,
       "groupByApp": false,
       "separatePinnedAndRunningApps": false,
+      "showRunningApps": true,
       "restoreSpecialWorkspaceOnClick": false,
       "isolateDisplays": false,
       "indicatorStyle": "circle",
@@ -320,7 +325,6 @@
   "firstDayOfWeek": -1,
   "showWeekNumber": false,
   "windSpeedUnit": "ms",
-  "syncComponentAnimationSpeeds": true,
   "density": "comfortable",
   "interfaceStyle": "classic",
   "m3ElevationEnabled": true,
@@ -336,10 +340,9 @@
   "blurForegroundLayers": true,
   "blurLayerOutlineOpacity": 0.12,
   "sectionDividerOpacity": 0.1,
-  "focusRingEnabled": false,
-  "focusRingWidth": 2,
   "blurredWallpaperLayer": false,
   "blurWallpaperOnOverview": false,
+  "controlCenterColumns": 8,
   "controlCenterWidgets": [
     {
       "col": 0,
@@ -695,12 +698,48 @@
         "systemTray",
         "dockerManager",
         "clipboard",
-        "cpuUsage",
-        "memUsage",
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
+        },
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": [
+                "used"
+              ]
+            }
+          ]
+        },
         "networkDownloadMonitor",
         "amdGpuMonitorRevive",
         "notificationButton",
-        "battery",
+        {
+          "id": "battery",
+          "enabled": true,
+          "batteryDevices": [
+            {
+              "id": "system",
+              "on": true,
+              "lowOnly": false
+            }
+          ],
+          "showBatteryPercent": true,
+          "batteryStyle": "icon"
+        },
         {
           "enabled": true,
           "id": "controlCenterButton",
@@ -749,5 +788,5 @@
   "clipboardEnterToPaste": false,
   "launcherPluginVisibility": {},
   "launcherPluginOrder": [],
-  "configVersion": 42
+  "configVersion": 51
 }
