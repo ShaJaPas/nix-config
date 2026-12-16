@@ -31,6 +31,7 @@
     ../../system/hardware/power.nix # Power management
     ../../system/hardware/time.nix # Network time sync
     ../../system/hardware/opengl.nix
+    ../../system/hardware/amdgpu-gtt.nix
     ../../system/hardware/printing.nix
     ../../system/hardware/bluetooth.nix
     (./. + "../../../system/wm" + ("/" + systemSettings.wm) + ("/" + systemSettings.wm) + ".nix") # My window manager
@@ -42,6 +43,12 @@
     ../../system/security/gpg.nix
     ../../system/security/automount.nix
   ];
+
+  my.hardware.amdgpu.gtt = {
+    enable = true;
+    hostReserveGiB = 6;
+    maxFraction = 0.90;
+  };
 
   boot = {
     # Kernel modules
