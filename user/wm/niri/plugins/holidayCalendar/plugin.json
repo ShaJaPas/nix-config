@@ -1,0 +1,40 @@
+{
+    "id": "holidayCalendar",
+    "name": "Holiday Calendar",
+    "description": "Calendar overview card with Russian public holidays, transferred days off, and holiday tooltips (xmlcalendar.ru + Nager.Date)",
+    "version": "1.0.0",
+    "author": "Custom",
+    "type": "dashCard",
+    "capabilities": ["dash-card"],
+    "component": "./HolidayCalendarCard.qml",
+    "icon": "calendar_month",
+    "requires_dms": ">=2.1.0",
+    "permissions": ["network", "process"],
+    "dash": {
+        "icon": "calendar_month",
+        "title": "Holiday Calendar",
+        "card": {
+            "icon": "calendar_month",
+            "title": "Holiday Calendar",
+            "w": 3,
+            "h": 3,
+            "minW": 3,
+            "minH": 3
+        },
+        "options": [
+            {
+                "key": "weekends",
+                "text": "Highlight weekends",
+                "type": "toggle",
+                "def": false
+            },
+            {
+                "key": "holidays",
+                "text": "Show holidays",
+                "type": "toggle",
+                "def": true,
+                "description": "Highlight Russian public holidays and transferred days off using xmlcalendar.ru and Nager.Date"
+            }
+        ]
+    }
+}

@@ -129,6 +129,10 @@ in
         enable = true;
         src = ./plugins/singBoxManager;
       };
+      holidayCalendar = {
+        enable = true;
+        src = ./plugins/holidayCalendar;
+      };
     };
   };
 
