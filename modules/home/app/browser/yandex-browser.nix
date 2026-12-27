@@ -1,7 +1,13 @@
-{ inputs, ... }:
+{
+  inputs,
+  pkgs,
+  ...
+}:
 
 {
-  home.packages = [ inputs.yandex-browser.packages.x86_64-linux.yandex-browser-stable ];
+  home.packages = [
+    inputs.yandex-browser.packages.${pkgs.stdenv.hostPlatform.system}.yandex-browser-stable
+  ];
 
   /*
     programs.yandex-browser = {

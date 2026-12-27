@@ -58,7 +58,7 @@ jobs:
           echo "-------------------------------------"
 
       - name: Run eww scripts check
-        run: nix-shell -p shellcheck --run "find user/wm/bspwm/eww/scripts/ -type f ! -name '*.py' -exec shellcheck {} +"
+        run: nix-shell -p shellcheck --run "find modules/home/wm/bspwm/eww/scripts/ -type f ! -name '*.py' -exec shellcheck {} +"
 
       - name: Run flake checks
         run: nix flake check -L
@@ -66,4 +66,4 @@ jobs:
       # This is the most important check, it ensures your configuration can be built.
       # Uncomment it when you are ready.
       # - name: Build NixOS configuration
-      #   run: nix build .#system -L
+      #   run: nix build .#nixosConfigurations.konstantin.config.system.build.toplevel -L

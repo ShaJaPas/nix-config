@@ -1,14 +1,6 @@
 {
   description = "Flake";
 
-  nixConfig = {
-    extra-substituters = [
-      "https://nyx-cache.chaotic.cx"
-    ];
-    extra-trusted-public-keys = [
-      "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk="
-    ];
-  };
   outputs =
     inputs:
     let
@@ -16,12 +8,11 @@
       systemSettings = {
         system = "x86_64-linux"; # system arch
         hostname = "konstantin"; # hostname
-        profile = "work"; # select a profile defined from my profiles directory
         timezone = "Europe/Moscow"; # select timezone
         locale = "en_US.UTF-8"; # select locale
         grubDevice = "nodev"; # device identifier for grub; only used for legacy (bios) boot mode
         gpuType = "amd"; # amd, intel or nvidia; only makes some slight mods for amd at the moment
-        wm = "niri"; # Selected window manager or desktop environment; must select one in both ./user/wm/ and ./system/wm/
+        wm = "niri"; # Selected window manager or desktop environment; must select one in both ./modules/home/wm/ and ./modules/system/wm/
       };
 
       # ----- USER SETTINGS ----- #
@@ -30,7 +21,7 @@
         name = "Константин Куликов"; # name/identifier
         email = "kulikov@kribrum.ru"; # email (used for certain configurations)
         # window manager type (hyprland or x11) translator
-        browser = "yandex-browser"; # Default browser; must select one from ./user/app/browser/
+        browser = "yandex-browser"; # Default browser; must select one from ./modules/home/app/browser/
         term = "ghostty"; # Default terminal command;
         editor = "code"; # Default editor;
         # editor spawning translator
@@ -52,7 +43,7 @@
         username = "shajapas"; # username
         name = "ShaJaPas"; # name/identifier
         email = "shajapas@gmail.com"; # email (used for certain configurations)
-        browser = "yandex-browser"; # Default browser; must select one from ./user/app/browser/
+        browser = "yandex-browser"; # Default browser; must select one from ./modules/home/app/browser/
         term = "ghostty"; # Default terminal command;
         editor = "code"; # Default editor;
         # editor spawning translator
@@ -131,74 +122,33 @@
       };
 
       inherit (inputs.nixpkgs) lib;
-      home-manager = inputs.home-manager-unstable;
 
     in
     {
-      formatter.x86_64-linux = pkgs.nixfmt;
+      formatter.${systemSettings.system} = pkgs.nixfmt;
 
-      homeConfigurations = {
-        work = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          modules = [
-            { nixpkgs.config.allowUnfree = true; }
-            ./profiles/work/home.nix
-            inputs.sops-nix.homeManagerModules.sops
-            inputs.dms.homeModules.default
-            inputs.dms-plugin-registry.homeModules.default
-            inputs.nix-craftapps.homeManagerModules.default
-          ];
-          extraSpecialArgs = {
-            # pass config variables from above
-            inherit pkgs-stable;
-            inherit systemSettings;
-            userSettings = workSettings;
-            inherit inputs;
-          };
-        };
-        personal = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          modules = [
-            { nixpkgs.config.allowUnfree = true; }
-            ./profiles/personal/home.nix
-            inputs.sops-nix.homeManagerModules.sops
-            inputs.dms.homeModules.default
-            inputs.dms-plugin-registry.homeModules.default
-            inputs.nix-craftapps.homeManagerModules.default
-          ];
-          extraSpecialArgs = {
-            # pass config variables from above
-            inherit pkgs-stable;
-            inherit systemSettings;
-            userSettings = personalSettings;
-            inherit inputs;
-          };
-        };
-      };
-      nixosConfigurations = {
-        system = lib.nixosSystem {
-          inherit (systemSettings) system;
-          modules = [
-            (./. + "/profiles" + ("/" + systemSettings.profile) + "/configuration.nix")
-            (
-              { lib, ... }:
-              {
-                # Disable options that are ignored when using specialArgs.pkgs
-                nixpkgs.pkgs = pkgs;
-              }
-            )
-            inputs.dms.nixosModules.default
-            inputs.dank-greeter.nixosModules.default
-            inputs.chaotic.nixosModules.default
-          ];
-          specialArgs = {
-            # pass config variables from above
-            inherit pkgs-stable;
-            inherit systemSettings;
-            inherit workSettings;
-            inherit personalSettings;
-            inherit inputs;
-          };
+      nixosConfigurations.${systemSettings.hostname} = lib.nixosSystem {
+        inherit (systemSettings) system;
+        modules = [
+          ./hosts/konstantin/configuration.nix
+          (
+            { lib, ... }:
+            {
+              # Disable options that are ignored when using specialArgs.pkgs
+              nixpkgs.pkgs = pkgs;
+            }
+          )
+          inputs.home-manager-unstable.nixosModules.home-manager
+          inputs.dms.nixosModules.default
+          inputs.dank-greeter.nixosModules.default
+        ];
+        specialArgs = {
+          # pass config variables from above
+          inherit pkgs-stable;
+          inherit systemSettings;
+          inherit workSettings;
+          inherit personalSettings;
+          inherit inputs;
         };
       };
     };
@@ -212,6 +162,7 @@
     chaotic = {
       url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
       inputs = {
+        nixpkgs.follows = "nixpkgs";
         home-manager.follows = "";
         flake-schemas.follows = "";
       };
@@ -220,7 +171,10 @@
       url = "github:olafkfreund/nix-craftapps";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    dms.url = "github:AvengeMedia/DankMaterialShell";
+    dms = {
+      url = "github:AvengeMedia/DankMaterialShell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     dms-plugin-registry = {
       url = "github:AvengeMedia/dms-plugin-registry";
       inputs.nixpkgs.follows = "nixpkgs";

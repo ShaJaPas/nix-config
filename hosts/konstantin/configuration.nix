@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  pkgs-stable,
   systemSettings,
   workSettings,
   personalSettings,
@@ -22,27 +23,77 @@
       ];
       accept-flake-config = true;
       auto-optimise-store = true;
+
+      substituters = [
+        "https://cache.nixos.org/"
+        "https://nyx-cache.chaotic.cx/"
+      ];
+      trusted-public-keys = [
+        "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+        "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk="
+      ];
+
+      connect-timeout = 5;
+      stalled-download-timeout = 10;
+      download-attempts = 1;
+      fallback = true;
     };
   };
 
   imports = [
-    ../../system/hardware-configuration.nix
-    ../../system/hardware/systemd.nix # systemd config
-    ../../system/hardware/power.nix # Power management
-    ../../system/hardware/time.nix # Network time sync
-    ../../system/hardware/opengl.nix
-    ../../system/hardware/amdgpu-gtt.nix
-    ../../system/hardware/printing.nix
-    ../../system/hardware/bluetooth.nix
-    (./. + "../../../system/wm" + ("/" + systemSettings.wm) + ("/" + systemSettings.wm) + ".nix") # My window manager
-    ../../system/app/virtualization.nix
-    (import ../../system/app/docker.nix {
+    ./hardware-configuration.nix
+    ../../modules/system/hardware/systemd.nix # systemd config
+    ../../modules/system/hardware/power.nix # Power management
+    ../../modules/system/hardware/time.nix # Network time sync
+    ../../modules/system/hardware/opengl.nix
+    ../../modules/system/hardware/amdgpu-gtt.nix
+    ../../modules/system/hardware/printing.nix
+    ../../modules/system/hardware/bluetooth.nix
+    (
+      ./. + "../../../modules/system/wm" + ("/" + systemSettings.wm) + ("/" + systemSettings.wm) + ".nix"
+    ) # My window manager
+    ../../modules/system/app/virtualization.nix
+    (import ../../modules/system/app/docker.nix {
       storageDriver = null;
       inherit pkgs lib;
     })
-    ../../system/security/gpg.nix
-    ../../system/security/automount.nix
+    ../../modules/system/security/gpg.nix
+    ../../modules/system/security/automount.nix
   ];
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "hm-backup";
+
+    extraSpecialArgs = {
+      inherit inputs pkgs-stable systemSettings;
+    };
+
+    sharedModules = [
+      inputs.sops-nix.homeManagerModules.sops
+      inputs.dms.homeModules.default
+      inputs.dms-plugin-registry.homeModules.default
+      inputs.nix-craftapps.homeManagerModules.default
+    ];
+
+    users = {
+      ${workSettings.username} = {
+        imports = [
+          ../../users/konstantin/home.nix
+          (./. + "../../../modules/home/app/browser" + ("/" + workSettings.browser) + ".nix")
+        ];
+        _module.args.userSettings = workSettings;
+      };
+      ${personalSettings.username} = {
+        imports = [
+          ../../users/shajapas/home.nix
+          (./. + "../../../modules/home/app/browser" + ("/" + personalSettings.browser) + ".nix")
+        ];
+        _module.args.userSettings = personalSettings;
+      };
+    };
+  };
 
   my.hardware.amdgpu.gtt = {
     enable = true;
@@ -64,7 +115,7 @@
       "amd_pstate=active"
       "amdgpu.modeset=1"
     ];
-    kernelPackages = inputs.chaotic.legacyPackages.x86_64-linux.linuxPackages_cachyos;
+    kernelPackages = inputs.chaotic.legacyPackages.${systemSettings.system}.linuxPackages_cachyos;
     #kernelPackages = pkgs.linuxPackages_latest;
     kernel.sysctl = {
       "net.core.default_qdisc" = "fq";

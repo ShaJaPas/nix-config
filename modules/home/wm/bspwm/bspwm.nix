@@ -103,63 +103,7 @@ in
     };
 
     # Custom picom configuration with animations support
-    "picom/picom.conf".text = ''
-      # Backend
-      backend = "glx";
-
-      use-damage = true;
-
-      # Performance settings
-      vsync = true;
-      mark-wmwin-focused = true;
-      mark-ovredir-focused = true;
-      detect-rounded-corners = true;
-      detect-client-opacity = true;
-      detect-transient = true;
-
-      shadow = true;
-      shadow-radius = 15;
-      shadow-offset-x = -8;
-      shadow-offset-y = -8;
-      shadow-opacity = 0.4;
-      shadow-color = "#000000";
-      shadow-exclude = [
-        "window_type = 'dock'",
-        "window_type = 'desktop'",
-        "class_g = 'slop'"
-      ];
-
-      # Rounded corners
-      corner-radius = 10;
-      rounded-corners-exclude = [
-        "window_type = 'dock'",
-        "window_type = 'desktop'",
-        "_BSPWM_MONOCLE@",
-        "fullscreen"
-      ];
-
-      # Animations (Fast and snappy)
-      animations = (
-        {
-          triggers = ["open", "show"];
-          preset = "appear";
-          scale = 0.9;
-          duration = 0.12;
-        },
-        {
-          triggers = ["close", "hide"];
-          preset = "disappear";
-          scale = 0.9;
-          duration = 0.1;
-        }
-      );
-
-      # Fast fading
-      fading = true;
-      fade-in-step = 0.08;
-      fade-out-step = 0.1;
-      fade-delta = 5;
-    '';
+    "picom/picom.conf".source = ./picom.conf;
 
     "libinput-gestures.conf".text = ''
       gesture swipe right 3 bspc desktop -f prev.local
